@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Polimatrix Hunt</title>
+<style>
+:root{--bg:linear-gradient(#cdeeb0,#6cbf73 50%,#2f7a4a);--card:#fff9e6;--ink:#3b2a16;--gold:#ffb703;--wood:#8b5a2b;--soft:#f3e7c4;--hint:#dff3e3;--g:#2f9e5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:linear-gradient(#1c3a28,#16301f 50%,#0d1f14);--card:#2a351f;--ink:#f6f0d8;--soft:#3a4a2c;--hint:#1f3d2c}}
+:root[data-theme="dark"]{--bg:linear-gradient(#1c3a28,#16301f 50%,#0d1f14);--card:#2a351f;--ink:#f6f0d8;--soft:#3a4a2c;--hint:#1f3d2c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center;padding:12px}
+#app{width:100%;max-width:680px}
+.card{background:var(--card);border:5px solid var(--wood);border-radius:22px;padding:18px;box-shadow:0 8px 0 #0004;animation:up .5s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+h2,h3{margin:0 0 8px;font-family:Georgia,serif}.c{text-align:center}.big{font-size:4rem;text-align:center}
+.row{text-align:center;margin:12px 0}
+input.nm{width:85%;padding:10px;font-size:1.1rem;text-align:center;border:3px solid var(--wood);border-radius:12px;background:#fffdf3;color:#3b2a16;font-weight:700}
+button{background:var(--g);color:#fff;border:0;border-bottom:5px solid #1b6e3e;border-radius:14px;padding:11px 18px;font-weight:800;font-size:1rem;cursor:pointer;margin:4px;font-family:inherit}
+button:active{transform:translateY(3px);border-bottom-width:2px}button.alt{background:var(--wood);border-color:#5a3a18}
+button.go{background:var(--gold);color:#3b2a16;border-color:#c98a00;font-size:1.2rem}
+.bar{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px;font-size:.9rem}
+.prog{height:12px;background:var(--soft);border-radius:8px;overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.q{font-weight:700;font-size:1.05rem;margin-bottom:8px;line-height:1.5}
+.opts{display:grid;gap:8px}
+button.opt{margin:0;background:var(--soft);color:var(--ink);border:3px solid var(--wood);border-bottom-width:5px;text-align:left;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.opt.sel{outline:4px solid var(--gold)}.opt.ok{background:#52c26b!important;color:#fff!important}.opt.no{background:#e4572e!important;color:#fff!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{margin:0;text-align:center;justify-content:center}
+.m{display:inline-grid;gap:2px 12px;padding:3px 10px;border-left:3px solid currentColor;border-right:3px solid currentColor;border-radius:8px;font-family:ui-monospace,monospace;font-weight:700;vertical-align:middle;margin:2px}
+input.ans{width:100%;padding:11px;font-size:1.1rem;border:3px solid var(--wood);border-radius:12px;background:#fffdf3;color:#3b2a16;font-weight:700;text-align:center}
+.hint{background:var(--hint);border-left:6px solid var(--g);border-radius:10px;padding:8px 12px;margin-top:10px;animation:up .4s;line-height:1.5}
+.rc{display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px dotted var(--wood)}
+.cert{border:4px dashed var(--wood);border-radius:16px;padding:12px;text-align:center;background:var(--soft)}
+table.lb{width:100%;border-collapse:collapse;font-size:.92rem}.lb td{padding:5px 4px;border-bottom:2px dotted var(--wood)}.lb tr.me{background:var(--soft);font-weight:800}
+.mini{margin-top:14px;padding:10px;border:3px solid var(--wood);border-radius:14px;background:var(--soft)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.g2>button{margin:0;padding:14px 6px;line-height:1.3}.tabs{text-align:center}
+.bdg{background:var(--soft);border:3px solid var(--wood);border-radius:14px;padding:10px;text-align:center}.bdg.lock{opacity:.5;filter:grayscale(1)}
+</style></head><body><div id="app"><div class="card" id="main"></div></div>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/</g,'&lt;');
+const mg=a=>'<span class="m" style="grid-template-columns:repeat('+a[0].length+',auto)">'+a.flat().map(x=>'<span>'+x+'</span>').join('')+'</span>';
+const P=(q,o,a,s)=>({t:'pg',q,o,a,s}),B=(q,a,s)=>({t:'bs',q,a,s}),I=(q,ok,sh,s,ex)=>({t:'is',q,ok,sh,s,ex});
+const Qs=[
+P('Diketahui P(x) = 3x³ − 2x² + x + 8. Pernyataan yang benar adalah ....',['Derajat polinomial adalah 3','Koefisien x² adalah 2','Koefisien utama adalah 3','Konstanta polinomial adalah 8','Polinomial memiliki 4 suku'],[0,2,3,4],'Koefisien x² adalah −2 (bukan 2). Pernyataan lainnya benar.'),
+P('Diketahui P(x) = 2x³ − 3x² + 4x − 3. Pernyataan yang benar adalah ....',['P(1) = 0','P(−1) = −12','Sisa pembagian oleh x − 1 adalah 3','Sisa pembagian oleh x + 1 adalah −12','x − 1 merupakan faktor polinomial'],[0,1,3,4],'P(1) = 2 − 3 + 4 − 3 = 0, sehingga sisa oleh x − 1 adalah 0 dan x − 1 adalah faktor. P(−1) = −2 − 3 − 4 − 3 = −12.'),
+P('Diketahui P(x) = x² + 3x − 2 dan Q(x) = 2x² − x + 5. Pernyataan yang benar adalah ....',['P(x) + Q(x) = 3x² + 2x + 3','P(x) − Q(x) = −x² + 4x − 7','Hasil penjumlahan memiliki derajat 2','Koefisien x dari Q(x) adalah 1','Konstanta hasil pengurangan adalah −7'],[0,1,2,4],'Koefisien x dari Q(x) adalah −1, bukan 1.'),
+P('Diketahui A = '+mg([[3,2],[1,5]])+'. Pernyataan yang benar adalah ....',['Ordo matriks A adalah 2 × 2','a₁₂ = 2','a₂₁ = 5','Aᵀ = '+mg([[3,1],[2,5]]),'Jumlah seluruh elemen matriks adalah 11'],[0,1,3,4],'a₂₁ berada di baris 2 kolom 1, yaitu 1 (bukan 5).'),
+P('Diketahui A = '+mg([[2,1],[3,-5]])+' dan B = '+mg([[1,-2],[0,4]])+'. Pernyataan yang benar adalah ....',['A + B = '+mg([[3,-1],[3,-1]]),'A − B = '+mg([[1,3],[3,-9]]),'A + B = B + A','AB = BA','2A = '+mg([[4,2],[6,10]])],[0,1,2],'AB = [[2, 0], [3, −26]] sedangkan BA = [[−4, 11], [12, −20]], jadi AB ≠ BA. Dan 2A = [[4, 2], [6, −10]].'),
+P('Diketahui A = '+mg([[4,3],[2,5]])+'. Pernyataan yang benar adalah ....',['Determinan A adalah 14','Determinan A adalah 26','Matriks A memiliki invers','A⁻¹ = 1/14 '+mg([[4,-3],[-2,5]]),'Matriks A merupakan matriks identitas'],[0,2],'det A = 4·5 − 3·2 = 14 ≠ 0, maka A punya invers. A⁻¹ = 1/14 [[5, −3], [−2, 4]] (a dan d ditukar, b dan c berubah tanda).'),
+P('Diketahui A = '+mg([[2,1,0],[0,1,2],[1,0,1]])+'. Pernyataan yang benar adalah ....',['Ordo matriks A adalah 3 × 3','Determinan A adalah 4','Determinan A adalah 8','Matriks A memiliki invers','Matriks A merupakan matriks identitas'],[0,1,3],'Ekspansi baris 1: 2(1·1 − 2·0) − 1(0·1 − 2·1) + 0 = 2 + 2 = 4. Karena det ≠ 0, A punya invers.'),
+P('Diketahui P(x) = 2x² + 3x − 4 dan Q(x) = x² − 5x + 2. Pernyataan yang benar adalah ....',['P(x) + Q(x) = 3x² − 2x − 2','P(x) − Q(x) = x² + 8x − 6','P(x) + Q(x) = 3x² + 8x − 2','P(x) − Q(x) = x² − 2x − 6','Derajat P(x) + Q(x) adalah 2'],[0,1,4],'P + Q = 3x² − 2x − 2 dan P − Q = x² + 8x − 6. Derajat tertingginya 2.'),
+B('Matriks A = '+mg([[2,-1],[4,0],[7,3]])+' memiliki ordo 3 × 2.',true,'Ada 3 baris dan 2 kolom, jadi ordonya 3 × 2.'),
+B('Jika P(x) = x² − 5x + 8, maka P(2) = 0.',false,'P(2) = 4 − 10 + 8 = 2.'),
+B('Jika P(x) = x³ + 2x² − 3x + 5 dan Q(x) = x² − x − 4, maka P(x) − Q(x) = x³ + x² − 2x + 1.',false,'P − Q = x³ + (2 − 1)x² + (−3 + 1)x + (5 + 4) = x³ + x² − 2x + 9.'),
+B('Jika A = '+mg([[2,6],[-1,4]])+', maka invers A adalah '+mg([['2/7','3/7'],['−1/14','1/7']])+'.',false,'det A = 8 + 6 = 14. A⁻¹ = 1/14 [[4, −6], [1, 2]] = [[2/7, −3/7], [1/14, 1/7]]. Tanda elemen b dan c pada pernyataan keliru.'),
+B('Derajat polinomial P(x) = 3x⁶ − 2x² + 5 adalah 3.',false,'Derajat adalah pangkat tertinggi, yaitu 6 (angka 3 adalah koefisien).'),
+B('Nilai P(2), jika P(x) = x² + 2x − 1, adalah 7.',true,'P(2) = 4 + 4 − 1 = 7.'),
+B('Sisa pembagian polinomial P(x) = x² − 3x + 6 oleh x − 2 adalah 4.',true,'Sisa = P(2) = 4 − 6 + 6 = 4.'),
+B('Determinan matriks '+mg([[-2,4],[-3,5]])+' adalah (−2)(5) − (4)(3) = −10 − 12 = −22.',false,'det = ad − bc = (−2)(5) − (4)(−3) = −10 + 12 = 2. Nilai c = −3, bukan 3.'),
+B('Matriks A = '+mg([[2,-3,1],[-1,0,4]])+'. Hasil 5(a₂₃) − 2(a₁₂) + 3(a₂₁) adalah 23.',true,'a₂₃ = 4, a₁₂ = −3, a₂₁ = −1 → 5(4) − 2(−3) + 3(−1) = 20 + 6 − 3 = 23.'),
+I('Jika P(x) = x⁴ + 3x³ − 2x² + x − 7, polinomial tersebut terdiri dari berapa suku?',['5','5suku'],'5','Sukunya: x⁴, 3x³, −2x², x, dan −7 → 5 suku.',1),
+I('Jika P(x) = x³ − 3x + 4, maka nilai P(−1) adalah ....',['6'],'6','P(−1) = (−1)³ − 3(−1) + 4 = −1 + 3 + 4 = 6.',1),
+I('Nilai P(2) dari hasil perkalian polinomial 2x(3x² − 5x + 4) adalah ....',['24'],'24','2x(3x² − 5x + 4) = 6x³ − 10x² + 8x. P(2) = 48 − 40 + 16 = 24.',1),
+P('Pembuktian pembagian polinomial: P(x) = … × … + …. Lengkapilah dengan urutan yang benar!',['P(x) = pembagi × hasil bagi + sisa','P(x) = pembagi + hasil bagi × sisa','P(x) = sisa × pembagi + hasil bagi','P(x) = hasil bagi − pembagi × sisa'],[0],'P(x) = B(x) · H(x) + S(x), dengan B(x) pembagi, H(x) hasil bagi, dan S(x) sisa.'),
+I('Elemen matriks A baris ke-3 kolom ke-2 ditulis sebagai ....',['a32'],'a₃₂','Elemen baris ke-i kolom ke-j ditulis aᵢⱼ, jadi a₃₂.',1),
+I('Matriks diagonal yang semua elemen diagonal utamanya bernilai 1 disebut matriks ....',['identitas'],'identitas','Matriks diagonal dengan diagonal utama bernilai 1 adalah matriks identitas (I).'),
+I('Matriks A = '+mg([[1,2,3],[0,4,5],[0,0,6]])+' termasuk jenis matriks apa?',['segitigaatas'],'segitiga atas','Semua elemen di bawah diagonal utama bernilai nol, sehingga ini matriks segitiga atas.'),
+I('Matriks C = '+mg([[4,1],[-2,3]])+' dan D = '+mg([[2,6],[1,5]])+'. Jika C − D = E, maka determinan matriks E adalah ....',['-19'],'−19','C − D = [[2, −5], [−3, −2]]. det E = 2(−2) − (−5)(−3) = −4 − 15 = −19.',1)];
+const SEC=['Pilihan Ganda Kompleks','Benar / Salah','Isian Singkat'],N=Qs.length,sc=i=>i<8?0:i<17?1:2;
+let S={name:'',room:'',uid:null,owner:false},db=null,unsub=null,peers=[],i,res=[],pt=[],sel,chk,t0,streak=0;
+const go=h=>{$('main').innerHTML=h};
+const norm=s=>s.toLowerCase().replace(/[−–]/g,'-').replace(/[₀-₉]/g,c=>c.charCodeAt(0)-8320).replace(/[^a-z0-9\-]/g,'');
+const pts=()=>pt.reduce((a,b)=>a+(b||0),0),nil=()=>res.filter(x=>x).length*4;
+function snd(f,d,t){try{const c=snd.c=snd.c||new AudioContext(),o=c.createOscillator(),g=c.createGain();o.type=t||'sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.1,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.start();o.stop(c.currentTime+d)}catch(e){}}
+async function init(){try{if(typeof claude=='undefined')return;const[u,d]=await Promise.all([claude.use('user'),claude.use('db')]);if(!u||!d)return;const id=await u.id();if(!id)return;S.uid=id;S.owner=await u.isOwner();db=d;if($('st'))$('st').textContent='🟢 Peringkat kelas aktif'}catch(e){db=null}}
+function sync(f){if(!db||!S.uid)return;db.collection('players').doc(S.uid).set({room:S.room,name:S.name,pts:pts(),nilai:nil(),n:res.length,fin:f?1:0,upd:Date.now()}).catch(()=>{})}
+function listen(){if(!db)return;if(unsub){unsub();unsub=null}peers=[];unsub=db.collection('players').where('room','==',S.room).onSnapshot(s=>{peers=s.docs.map(d=>Object.assign({id:d.id},d.data()));drawLB()},()=>{unsub=null;drawLB()})}
+const ranked=()=>[...peers].sort((a,b)=>b.pts-a.pts||b.nilai-a.nilai);
+function lbHtml(max){if(!db)return'<p class="c"><small>⚠️ Peringkat kelas tidak aktif di perangkat ini (mode offline).</small></p>';const now=Date.now(),l=ranked().slice(0,max);return l.length?'<table class="lb">'+l.map((p,k)=>'<tr class="'+(p.id==S.uid?'me':'')+'"><td>'+(['🥇','🥈','🥉'][k]||k+1)+'</td><td>'+esc(p.name)+(p.id==S.uid?' (kamu)':'')+'</td><td>'+p.n+'/'+N+'</td><td><b>'+p.pts+'</b></td><td>'+(p.fin?'🏁':now-p.upd<60000?'🟢':'⚪')+'</td></tr>').join('')+'</table>':'<p class="c"><small>Belum ada peserta di kelas ini.</small></p>'}
+function drawLB(){const e=$('lb');if(e)e.innerHTML=lbHtml(+e.dataset.max||5);const o=$('onl');if(o)o.textContent=peers.filter(p=>!p.fin&&Date.now()-p.upd<60000).length}
+setInterval(drawLB,15000);
+const ST={g(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mxs=0,fast=0,newB=[];
+const BD=[{id:'mulai',e:'🧭',n:'Pemburu Pemula',d:'Selesaikan kuis pertama'},{id:'emas',e:'🥇',n:'Pemburu Emas',d:'Raih nilai 88 atau lebih'},{id:'sempurna',e:'💎',n:'Sempurna',d:'Raih nilai 100'},{id:'poli',e:'📐',n:'Ahli Polinomial',d:'Semua soal polinomial benar'},{id:'matriks',e:'🔢',n:'Ahli Matriks',d:'Semua soal matriks benar'},{id:'beruntun',e:'🔥',n:'Beruntun 5',d:'5 jawaban benar berturut-turut'},{id:'kilat',e:'⚡',n:'Kilat',d:'5 jawaban benar dalam ≤10 detik'},{id:'kutu',e:'📚',n:'Kutu Buku',d:'Buka semua topik materi'}];
+const giveB=id=>{const g=ST.g('pmh_bdg',[]);if(g.includes(id))return false;g.push(id);ST.s('pmh_bdg',g);return true};
+const POL=[
+{t:'Pengertian & Bentuk Umum',h:'<p>Polinomial (suku banyak) berbentuk <b>aₙxⁿ + … + a₁x + a₀</b>.</p><ul><li><b>Suku</b>: bagian yang dipisah tanda + atau −.</li><li><b>Koefisien</b>: angka di depan variabel.</li><li><b>Derajat</b>: pangkat tertinggi.</li><li><b>Koefisien utama</b>: koefisien suku berpangkat tertinggi.</li><li><b>Konstanta</b>: suku tanpa variabel.</li></ul><p>Contoh P(x) = 2x³ − 3x² + x + 6: derajat 3, koefisien utama 2, konstanta 6, ada 4 suku, dan koefisien x² adalah −3.</p>'},
+{t:'Nilai Polinomial',h:'<p>Nilai P(a) diperoleh dengan mengganti x dengan a.</p><p>P(x) = x² + 2x − 1 → P(2) = 4 + 4 − 1 = <b>7</b>.</p><p>Hati-hati bilangan negatif: P(x) = x³ − 3x + 4 → P(−1) = −1 + 3 + 4 = <b>6</b>.</p>'},
+{t:'Jumlah, Kurang & Kali',h:'<p>Kelompokkan <b>suku sejenis</b> (pangkat sama).</p><p>(x² + 3x − 2) + (2x² − x + 5) = <b>3x² + 2x + 3</b><br>(x² + 3x − 2) − (2x² − x + 5) = <b>−x² + 4x − 7</b></p><p>Perkalian: kalikan tiap suku, lalu gabungkan suku sejenis. 2x(3x² − 5x + 4) = <b>6x³ − 10x² + 8x</b>.</p>'},
+{t:'Pembagian Polinomial',h:'<p>Hubungan dasarnya: <b>P(x) = B(x) · H(x) + S(x)</b>, yaitu pembagi × hasil bagi + sisa.</p><p>Derajat sisa selalu lebih kecil dari derajat pembagi.</p>'},
+{t:'Teorema Sisa & Faktor',h:'<p><b>Teorema sisa</b>: sisa pembagian P(x) oleh (x − a) adalah <b>P(a)</b>.</p><p><b>Teorema faktor</b>: (x − a) adalah faktor P(x) jika <b>P(a) = 0</b>.</p><p>Contoh: P(x) = x² − 3x + 6 dibagi (x − 2) → sisa = P(2) = 4 − 6 + 6 = <b>4</b>.</p>'}];
+const MAT=[
+{t:'Ordo & Elemen',h:'<p>Matriks adalah susunan bilangan dalam baris dan kolom. <b>Ordo</b> = banyak baris × banyak kolom.</p><div class="mats"><b>A =</b>'+mg([[2,5,1],[0,3,4]])+'</div><p>A berordo <b>2×3</b>. Elemen aᵢⱼ ada di baris ke-i kolom ke-j: a₁₂ = 5 dan a₂₃ = 4. Ingat: baris dulu, baru kolom.</p>'},
+{t:'Jenis-jenis Matriks',h:[['Matriks baris (1×n)',[[3,-1,5]]],['Matriks kolom (m×1)',[[2],[7],[0]]],['Matriks persegi (m = n)',[[1,2],[3,4]]],['Matriks diagonal',[[3,0],[0,5]]],['Matriks identitas (I)',[[1,0],[0,1]]],['Matriks nol (O)',[[0,0],[0,0]]],['Segitiga atas',[[1,2],[0,3]]],['Segitiga bawah',[[1,0],[2,3]]],['Matriks simetris',[[1,2],[2,5]]]].map(x=>'<div class="rc"><span>'+x[0]+'</span>'+mg(x[1])+'</div>').join('')},
+{t:'Transpos & Kesamaan',h:'<p><b>Transpos</b> (Aᵀ): tukar baris menjadi kolom.</p><div class="mats">'+mg([[1,2,3],[4,5,6]])+'<b>→</b>'+mg([[1,4],[2,5],[3,6]])+'</div><p>Dua matriks <b>sama</b> jika ordonya sama dan elemen seletak sama.</p><div class="mats">'+mg([['x',2],[3,'y']])+'<b>=</b>'+mg([[5,2],[3,7]])+'<b>→ x = 5, y = 7</b></div>'},
+{t:'Jumlah, Kurang & Skalar',h:'<p>Syarat: <b>ordo harus sama</b>. Operasikan elemen yang seletak. Berlaku A + B = B + A.</p><div class="mats">'+mg([[1,2],[3,4]])+'<b>+</b>'+mg([[5,6],[7,8]])+'<b>=</b>'+mg([[6,8],[10,12]])+'</div><p><b>Perkalian skalar</b>: kalikan semua elemen.</p><div class="mats"><b>3 ×</b>'+mg([[1,-2],[0,4]])+'<b>=</b>'+mg([[3,-6],[0,12]])+'</div>'},
+{t:'Perkalian Matriks',h:'<p>A(m×n) × B(p×q) bisa dikalikan jika <b>n = p</b>; hasilnya berordo <b>m×q</b>. Elemen = <b>baris</b> kiri × <b>kolom</b> kanan, lalu dijumlah. Umumnya AB ≠ BA.</p><div class="mats">'+mg([[1,2],[3,4]])+'<b>×</b>'+mg([[0,1],[1,0]])+'<b>=</b>'+mg([[2,1],[4,3]])+'</div><p>Elemen pertama: 1·0 + 2·1 = 2.</p>'},
+{t:'Determinan',h:'<p><b>2×2</b>: det [[a, b], [c, d]] = <b>ad − bc</b>. Contoh [[4, 3], [2, 5]]: 20 − 6 = <b>14</b>.</p><p><b>3×3</b> (ekspansi baris 1):</p><div class="mats">'+mg([[2,1,0],[0,1,2],[1,0,1]])+'</div><p>det = 2(1·1 − 2·0) − 1(0·1 − 2·1) + 0 = 2 + 2 = <b>4</b>.</p><p>Jika det ≠ 0, matriks punya invers.</p>'},
+{t:'Invers 2×2',h:'<p>Jika det ≠ 0: <b>A⁻¹ = (1/det) × [[d, −b], [−c, a]]</b>. Tukar a dan d, ubah tanda b dan c.</p><div class="mats">'+mg([[2,1],[1,1]])+'<b>→ det = 1 →</b>'+mg([[1,-1],[-1,2]])+'</div>'}];
+function cover(){go('<div class="big">🧭🌴</div><h2 class="c">Polimatrix Hunt</h2><p class="c">Berburu poin bersama temanmu! Pelajari materi, raih lencana, dan naik peringkat kelas.</p><div class="row"><input class="nm" id="nm" value="'+esc(S.name)+'" placeholder="Nama kamu" maxlength="24"></div><div class="row"><input class="nm" id="rm" value="'+esc(S.room)+'" placeholder="Kode kelas (mis. XI-A)" maxlength="16"></div><div class="g2"><button class="alt" onclick="materi(0,0)">📐<br>Materi Polinomial</button><button class="alt" onclick="materi(1,0)">🔢<br>Materi Matriks</button><button class="alt" onclick="lencana()">🏅<br>Lencana</button><button class="go" onclick="setup();begin()">🎯<br>Kuis</button><button onclick="skor()">📊<br>Skor</button><button onclick="setup();board()">🏆<br>Peringkat</button></div><p class="c" id="st"><small>'+(db?'🟢 Peringkat kelas aktif':'⚪ Menghubungkan ke peringkat kelas…')+'</small></p>');setTimeout(()=>{if(!db&&$('st'))$('st').textContent='⚠️ Mode offline: peringkat kelas tidak tersedia'},10000)}
+const back='<div class="row"><button class="alt" onclick="cover()">🏠 Menu</button></div>';
+function materi(k,j){const L=k?MAT:POL,rd=ST.g('pmh_read',[]),key=k+'-'+j;if(!rd.includes(key)){rd.push(key);ST.s('pmh_read',rd);if(POL.concat(MAT).every((_,n)=>rd.includes(n<POL.length?'0-'+n:'1-'+(n-POL.length))))giveB('kutu')}
+ go('<h2>'+(k?'🔢 Materi Matriks':'📐 Materi Polinomial')+'</h2><div class="tabs">'+L.map((x,n)=>'<button class="'+(n==j?'':'alt')+'" onclick="materi('+k+','+n+')">'+(n+1)+'</button>').join('')+'</div><h3>'+L[j].t+'</h3>'+L[j].h+back)}
+function lencana(){const g=ST.g('pmh_bdg',[]);go('<h2 class="c">🏅 Lencana</h2><p class="c">'+g.length+' dari '+BD.length+' lencana didapat</p><div class="g2">'+BD.map(b=>'<div class="bdg '+(g.includes(b.id)?'':'lock')+'"><div style="font-size:2.2rem">'+(g.includes(b.id)?b.e:'🔒')+'</div><b>'+b.n+'</b><br><small>'+b.d+'</small></div>').join('')+'</div>'+back)}
+function skor(){const h=ST.g('pmh_runs',[]);go('<h2 class="c">📊 Skor</h2>'+(h.length?'<p class="c">Nilai terbaik: <b style="font-size:1.5rem">'+Math.max(...h.map(x=>x.s))+'</b> · Poin terbaik: <b style="font-size:1.5rem">'+Math.max(...h.map(x=>x.p))+'</b></p><table class="lb"><tr><td><b>Nama</b></td><td><b>Nilai</b></td><td><b>Poin</b></td><td><b>Tanggal</b></td></tr>'+h.map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+x.s+'</td><td>'+x.p+'</td><td>'+x.d+'</td></tr>').join('')+'</table><p><small>10 percobaan terakhir, tersimpan di perangkat ini.</small></p>':'<p class="c">Belum ada skor. Ayo mulai kuis pertamamu!</p>')+back)}
+function saveRun(){const s=nil(),h=ST.g('pmh_runs',[]);h.unshift({n:S.name,s,p:pts(),d:new Date().toLocaleDateString('id-ID')});ST.s('pmh_runs',h.slice(0,10));
+ const poly=[0,1,2,7,9,10,12,13,14,17,18,19,20],mat=Qs.map((_,j)=>j).filter(j=>!poly.includes(j));newB=[];
+ const ck=(id,c)=>{if(c&&giveB(id))newB.push(BD.find(b=>b.id==id))};
+ ck('mulai',1);ck('emas',s>=88);ck('sempurna',s==100);ck('poli',poly.every(j=>res[j]));ck('matriks',mat.every(j=>res[j]));ck('beruntun',mxs>=5);ck('kilat',fast>=5)}
+function setup(){S.name=$('nm').value.trim()||'Peserta';S.room=($('rm').value.trim()||'UMUM').toUpperCase();listen()}
+function begin(){i=0;res=[];pt=[];streak=0;mxs=0;fast=0;sync(0);show()}
+function board(){go('<h2 class="c">🏆 Peringkat Kelas '+esc(S.room)+'</h2><p class="c"><small>🟢 sedang mengerjakan · 🏁 selesai · diperbarui langsung</small></p><div id="lb" data-max="30"></div><div class="row"><button class="alt" onclick="cover()">⬅️ Kembali</button>'+(S.owner&&db?'<button class="alt" onclick="resetRoom()">🗑️ Reset peringkat kelas ini</button>':'')+'</div>');drawLB()}
+function resetRoom(){if(!db||!S.owner)return;peers.forEach(p=>db.collection('players').doc(p.id).delete().catch(()=>{}))}
+function show(){const q=Qs[i];sel=[];chk=0;t0=Date.now();
+ let h='<div class="bar"><span>'+SEC[sc(i)]+'</span><span>'+(i+1)+'/'+N+' · ⭐ '+pts()+' poin</span></div><div class="prog"><i style="width:'+i/N*100+'%"></i></div><div class="q">'+(i+1)+'. '+q.q+'</div>';
+ if(q.t=='pg')h+='<p style="margin:0 0 6px"><small>'+(q.a.length==1?'Pilih jawaban yang benar.':'Pilih <b>semua</b> jawaban yang benar.')+'</small></p><div class="opts">'+q.o.map((x,k)=>'<button class="opt" id="o'+k+'" onclick="tg('+k+')"><b>'+'abcde'[k]+'.</b> <span>'+x+'</span></button>').join('')+'</div>';
+ else if(q.t=='bs')h+='<div class="two"><button class="opt" id="o1" onclick="tg(1)">✅ Benar</button><button class="opt" id="o0" onclick="tg(0)">❌ Salah</button></div>';
+ else h+='<input class="ans" id="ia" autocomplete="off" placeholder="Ketik jawabanmu" onkeydown="if(event.key==\'Enter\')check()">';
+ h+='<div id="fb"></div><div class="row" id="act"><button onclick="check()">🔍 Periksa</button></div><div class="mini"><b>🏆 Peringkat kelas '+esc(S.room)+'</b> · 🟢 <span id="onl">0</span> aktif<div id="lb" data-max="5"></div></div>';go(h);drawLB();if(q.t=='is')$('ia').focus()}
+function tg(k){if(chk)return;const q=Qs[i];if(q.t=='pg'){const j=sel.indexOf(k);j<0?sel.push(k):sel.splice(j,1);$('o'+k).classList.toggle('sel')}else{sel=[k];[0,1].forEach(x=>$('o'+x).classList.toggle('sel',x==k))}}
+function check(){if(chk)return;const q=Qs[i];let ok;
+ if(q.t=='pg')ok=sel.length&&JSON.stringify([...sel].sort())==JSON.stringify(q.a);
+ else if(q.t=='bs'){if(!sel.length)return;ok=!!sel[0]==q.a}
+ else{const n=norm($('ia').value);if(!n)return;ok=q.ok.some(k=>q.ex?n==k:n.includes(k))}
+ chk=1;res[i]=!!ok;const sec=(Date.now()-t0)/1000;let bk=0,bs=0;
+ if(ok){streak++;mxs=Math.max(mxs,streak);if(sec<=10)fast++;bk=sec<=10?5:sec<=20?3:sec<=40?1:0;bs=streak>=3?2:0}else streak=0;
+ pt[i]=ok?10+bk+bs:0;sync(0);ok?snd(660,.25):snd(160,.4,'sawtooth');
+ if(q.t=='pg')q.o.forEach((_,k)=>{const b=$('o'+k);b.disabled=true;if(q.a.includes(k))b.classList.add('ok');else if(sel.includes(k))b.classList.add('no')});
+ if(q.t=='bs')[0,1].forEach(k=>{$('o'+k).disabled=true;if(!!k==q.a)$('o'+k).classList.add('ok');else if(sel[0]==k)$('o'+k).classList.add('no')});
+ if(q.t=='is')$('ia').disabled=true;
+ $('fb').innerHTML='<div class="hint">'+(ok?'✅ <b>Benar! +'+pt[i]+' poin</b> (10'+(bk?' + '+bk+' kecepatan':'')+(bs?' + '+bs+' beruntun':'')+')':'❌ <b>Belum tepat.</b> Beruntun terputus.')+(q.t=='is'&&!ok?' Jawaban: <b>'+q.sh+'</b>.':'')+'<br>📝 '+q.s+'</div>';
+ $('act').innerHTML='<button onclick="'+(i<N-1?'i++;show()':'done()')+'">'+(i<N-1?'Soal berikutnya ➡️':'Lihat hasil 🏆')+'</button>'}
+function done(){sync(1);saveRun();const s=nil(),r=s>=88?['⭐⭐⭐','Sangat Baik']:s>=68?['⭐⭐','Baik']:['⭐','Perlu Berlatih'],cnt=k=>{const idx=Qs.map((_,j)=>j).filter(j=>sc(j)==k);return idx.filter(j=>res[j]).length+'/'+idx.length},wr=res.map((o,j)=>o?'':(j+1)).filter(x=>x);
+ go('<div class="big">'+(s>=68?'🏆':'📚')+'</div><h2 class="c">Polimatrix Hunt Selesai!</h2><div class="cert"><div style="font-size:2rem">'+r[0]+'</div><h2>'+r[1]+'</h2><p>'+esc(S.name)+' · Kelas '+esc(S.room)+'<br>Nilai <b style="font-size:1.6rem">'+s+'</b> / 100 · Poin <b style="font-size:1.6rem">'+pts()+'</b></p></div>'+(newB.length?'<div class="hint">🎉 <b>Lencana baru:</b> '+newB.map(b=>b.e+' '+b.n).join(', ')+'</div>':'')+'<h3 style="margin-top:12px">🏆 Peringkat kelas</h3><div id="lb" data-max="10"></div><h3 style="margin-top:12px">📊 Rekap per bagian</h3>'+SEC.map((n,k)=>'<div class="rc"><span>'+n+'</span><b>'+cnt(k)+'</b></div>').join('')+'<p>'+(wr.length?'Soal yang perlu diulang: <b>no. '+wr.join(', ')+'</b>':'Sempurna, semua soal benar! 🎉')+'</p><div class="row"><button class="alt" onclick="cover()">🏠 Awal</button></div>');drawLB()}
+cover();init();
+</script></body></html>
